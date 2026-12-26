@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if is_new %}Новая задача{% else %}Задача: {{ task.title }}{% endif %} — TodoApp
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <h1 class="h3 mb-1">{% if is_new %}Новая задача{% else %}Редактирование задачи{% endif %}</h1>
+    <p class="text-secondary">Проект: <a href="{{ project.get_absolute_url }}">{{ project.title }}</a></p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      {% if is_new %}
+        {{ form.project }}
+      {% else %}
+        <input type="hidden" name="project" value="{{ project.pk }}">
+      {% endif %}
+
+      {% include "todo/_field.html" with field=form.title %}
+      {% include "todo/_field.html" with field=form.description %}
+
+      <div class="row">
+        <div class="col-md-6">{% include "todo/_field.html" with field=form.status %}</div>
+        <div class="col-md-6">{% include "todo/_field.html" with field=form.priority %}</div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">{% include "todo/_field.html" with field=form.assignee %}</div>
+        <div class="col-md-4">{% include "todo/_field.html" with field=form.estimated_hours %}</div>
+        <div class="col-md-4">{% include "todo/_field.html" with field=form.due_date %}</div>
+      </div>
+
+      {% include "todo/_field.html" with field=form.tags %}
+
+      <fieldset class="card mb-4">
+        <legend class="card-header h6 mb-0">Подзадачи</legend>
+        <div class="card-body">
+          {{ formset.management_form }}
+          {% if formset.non_form_errors %}
+            <div class="alert alert-danger">
+              {% for error in formset.non_form_errors %}<div>{{ error }}</div>{% endfor %}
+            </div>
+          {% endif %}
+
+          {% for subform in formset %}
+            <div class="border rounded p-3 mb-3 bg-body-tertiary">
+              {% for hidden in subform.hidden_fields %}{{ hidden }}{% endfor %}
+              <div class="row">
+                <div class="col-md-6">{% include "todo/_field.html" with field=subform.title %}</div>
+                <div class="col-md-3">{% include "todo/_field.html" with field=subform.status %}</div>
+                <div class="col-md-3">{% include "todo/_field.html" with field=subform.estimated_hours %}</div>
+              </div>
+              <div class="row align-items-end">
+                <div class="col-md-3">{% include "todo/_field.html" with field=subform.priority %}</div>
+                <div class="col-md-4">{% include "todo/_field.html" with field=subform.assignee %}</div>
+                <div class="col-md-3">{% include "todo/_field.html" with field=subform.due_date %}</div>
+                {% if formset.can_delete %}
+                  <div class="col-md-2 mb-3">
+                    <div class="form-check">
+                      {{ subform.DELETE }}
+                      <label class="form-check-label small" for="{{ subform.DELETE.id_for_label }}">удалить</label>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">
+          {% if is_new %}Добавить{% else %}Сохранить{% endif %}
+        </button>
+        <a class="btn btn-outline-secondary" href="{{ project.get_absolute_url }}">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

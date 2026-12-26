@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Участники «{{ project.title }}» — TodoApp{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'todo:project_list' %}">Проекты</a></li>
+    <li class="breadcrumb-item"><a href="{{ project.get_absolute_url }}">{{ project.title }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Участники</li>
+  </ol>
+</nav>
+
+<h1 class="h3 mb-4">Участники проекта</h1>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h2 class="h5 card-title">Добавить участника</h2>
+    <form method="post" action="{% url 'todo:project_member_add' project.slug %}" novalidate>
+      {% csrf_token %}
+      {{ add_form.non_field_errors }}
+      {% include "todo/_field.html" with field=add_form.user %}
+      {% include "todo/_field.html" with field=add_form.role %}
+      <button class="btn btn-primary" type="submit">Добавить</button>
+    </form>
+  </div>
+</div>
+
+<div class="list-group">
+  {% for membership, role_form in member_rows %}
+    <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <span class="fw-semibold">{{ membership.user.username }}</span>
+        <span class="text-secondary small">· вступил {{ membership.joined_at|date:"d.m.Y" }}</span>
+      </div>
+      {% if membership.role == 'owner' or membership.user_id == project.owner_id %}
+        <span class="badge text-bg-dark">{{ membership.get_role_display }} — изменить нельзя</span>
+      {% else %}
+        <div class="d-flex gap-2">
+          <form method="post" action="{% url 'todo:project_member_role' project.slug membership.pk %}" class="d-flex gap-2">
+            {% csrf_token %}
+            {{ role_form.role }}
+            <button class="btn btn-sm btn-outline-secondary" type="submit">Сохранить роль</button>
+          </form>
+          <form method="post" action="{% url 'todo:project_member_remove' project.slug membership.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

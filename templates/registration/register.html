@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — TodoApp{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <h1 class="h3 mb-4">Регистрация</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% include "todo/_field.html" with field=form.username %}
+      {% include "todo/_field.html" with field=form.email %}
+      {% include "todo/_field.html" with field=form.password1 %}
+      {% include "todo/_field.html" with field=form.password2 %}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+      <button class="btn btn-primary w-100" type="submit">Создать аккаунт</button>
+    </form>
+    <p class="text-secondary mt-3 mb-0">
+      Уже есть аккаунт?
+      <a href="{% url 'login' %}">Войдите</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
